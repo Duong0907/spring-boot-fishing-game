@@ -1,5 +1,7 @@
-package com.duong.fishing.model;
+package com.duong.fishing.collection;
 
+import com.duong.fishing.species.FishSpecies;
+import com.duong.fishing.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -15,7 +17,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 @Entity
 @Table(name = "collection_items")
@@ -40,5 +42,5 @@ public class CollectionItem {
     private FishSpecies species;
 
     @Column(name = "first_caught_at", nullable = false)
-    private OffsetDateTime firstCaughtAt;
+    private Instant firstCaughtAt;
 }

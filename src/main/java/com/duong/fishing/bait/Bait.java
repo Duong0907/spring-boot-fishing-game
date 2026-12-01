@@ -1,6 +1,5 @@
-package com.duong.fishing.model;
+package com.duong.fishing.bait;
 
-import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

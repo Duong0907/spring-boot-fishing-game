@@ -1,5 +1,8 @@
-package com.duong.fishing.model;
+package com.duong.fishing.shop;
 
+import com.duong.fishing.cast.CastAttempt;
+import com.duong.fishing.species.FishSpecies;
+import com.duong.fishing.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -19,7 +22,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 @Entity
 @Table(name = "basket_items")
@@ -64,5 +67,5 @@ public class BasketItem {
     private Long salePrice;
 
     @Column(name = "caught_at", nullable = false)
-    private OffsetDateTime caughtAt;
+    private Instant caughtAt;
 }

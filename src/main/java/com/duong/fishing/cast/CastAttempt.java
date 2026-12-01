@@ -1,5 +1,7 @@
-package com.duong.fishing.model;
+package com.duong.fishing.cast;
 
+import com.duong.fishing.bait.Bait;
+import com.duong.fishing.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -17,41 +19,34 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 @Entity
-@Table(name = "users")
+@Table(name = "cast_attempts")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class User {
+public class CastAttempt {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 50)
-    private String username;
-
-    @Column(name = "password_hash", nullable = false, length = 100)
-    private String passwordHash;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_cast_attempts_user"))
+    private User user;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10)
-    private Role role;
-
-    @Column(nullable = false)
-    private long coins;
-
-    @Column(name = "last_cast_at")
-    private OffsetDateTime lastCastAt;
+    @Column(nullable = false, length = 6)
+    private CastResult result;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipped_bait_id",
-            foreignKey = @ForeignKey(name = "fk_users_equipped_bait"))
-    private Bait equippedBait;
+    @JoinColumn(name = "bait_id",
+            foreignKey = @ForeignKey(name = "fk_cast_attempts_bait"))
+    private Bait bait;
 
     @Column(name = "created_at", nullable = false)
-    private OffsetDateTime createdAt;
+    private Instant createdAt;
 }

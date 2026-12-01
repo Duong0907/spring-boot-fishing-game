@@ -1,9 +1,8 @@
-package com.duong.fishing.model;
+package com.duong.fishing.auth;
 
+import com.duong.fishing.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
@@ -17,34 +16,34 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 @Entity
-@Table(name = "cast_attempts")
+@Table(name = "refresh_tokens")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CastAttempt {
+public class RefreshToken {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_cast_attempts_user"))
+    @JoinColumn(name = "user_id",
+            foreignKey = @ForeignKey(name = "fk_refresh_tokens_user"))
     private User user;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 6)
-    private CastResult result;
+    @Column(nullable = false, unique = true, length = 36)
+    private String jti;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bait_id",
-            foreignKey = @ForeignKey(name = "fk_cast_attempts_bait"))
-    private Bait bait;
+    @Column(name = "expires_at", nullable = false)
+    private Instant expiresAt;
+
+    @Column(nullable = false)
+    private boolean revoked;
 
     @Column(name = "created_at", nullable = false)
-    private OffsetDateTime createdAt;
+    private Instant createdAt;
 }

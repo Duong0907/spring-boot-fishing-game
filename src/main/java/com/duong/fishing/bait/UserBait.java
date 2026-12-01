@@ -1,5 +1,6 @@
-package com.duong.fishing.model;
+package com.duong.fishing.bait;
 
+import com.duong.fishing.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -15,37 +16,28 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
-
 @Entity
-@Table(name = "fish_species")
+@Table(name = "user_baits")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class FishSpecies {
+public class UserBait {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 60)
-    private String name;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_user_baits_user"))
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "tier_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_fish_species_tier"))
-    private Tier tier;
-
-    @Column(nullable = false, precision = 8, scale = 2)
-    private BigDecimal minWeight;
-
-    @Column(nullable = false, precision = 8, scale = 2)
-    private BigDecimal maxWeight;
+    @JoinColumn(name = "bait_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_user_baits_bait"))
+    private Bait bait;
 
     @Column(nullable = false)
-    private int basePrice;
-
-    @Column(nullable = false)
-    private boolean active;
+    private int quantity;
 }

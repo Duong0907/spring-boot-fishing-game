@@ -1,4 +1,4 @@
-package com.duong.fishing.model;
+package com.duong.fishing.species;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

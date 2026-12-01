@@ -1,4 +1,4 @@
-package com.duong.fishing.model;
+package com.duong.fishing.species;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,28 +15,37 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.OffsetDateTime;
+import java.math.BigDecimal;
 
 @Entity
-@Table(name = "sales")
+@Table(name = "fish_species")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Sale {
+public class FishSpecies {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 60)
+    private String name;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_sales_user"))
-    private User user;
+    @JoinColumn(name = "tier_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_fish_species_tier"))
+    private Tier tier;
+
+    @Column(nullable = false, precision = 8, scale = 2)
+    private BigDecimal minWeight;
+
+    @Column(nullable = false, precision = 8, scale = 2)
+    private BigDecimal maxWeight;
 
     @Column(nullable = false)
-    private long totalCoins;
+    private int basePrice;
 
-    @Column(name = "created_at", nullable = false)
-    private OffsetDateTime createdAt;
+    @Column(nullable = false)
+    private boolean active;
 }

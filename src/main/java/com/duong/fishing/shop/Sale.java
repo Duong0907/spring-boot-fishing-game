@@ -1,5 +1,6 @@
-package com.duong.fishing.model;
+package com.duong.fishing.shop;
 
+import com.duong.fishing.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -15,13 +16,15 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
+
 @Entity
-@Table(name = "user_baits")
+@Table(name = "sales")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserBait {
+public class Sale {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,14 +32,12 @@ public class UserBait {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_user_baits_user"))
+            foreignKey = @ForeignKey(name = "fk_sales_user"))
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "bait_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_user_baits_bait"))
-    private Bait bait;
-
     @Column(nullable = false)
-    private int quantity;
+    private long totalCoins;
+
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
 }

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/cast")
+@RequestMapping(path = "/api/v{version}/cast", version = "1.0+")
 @AllArgsConstructor
 public class CastController {
 

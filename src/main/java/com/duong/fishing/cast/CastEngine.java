@@ -37,7 +37,7 @@ public class CastEngine {
     public CastOutcome roll(int missReductionPercent) {
         List<FishSpecies> activeSpecies = fishSpeciesRepository.findAllByActiveTrueOrderByIdAsc();
         if (activeSpecies.isEmpty()) {
-            return CastOutcome.miss();
+            return new CastOutcome.Miss();
         }
 
         Map<Long, Tier> tiersById = new LinkedHashMap<>();
@@ -53,13 +53,13 @@ public class CastEngine {
                 .mapToLong(Tier::getWeight)
                 .sum();
         if (tiersTotalWeight <= 0) {
-            return CastOutcome.miss();
+            return new CastOutcome.Miss();
         }
 
         int missPercentage = readMissPercentage();
         int resolvedMissPercentage = missPercentage - missReductionPercent;
         if (resolvedMissPercentage >= 100) {
-            return CastOutcome.miss();
+            return new CastOutcome.Miss();
         }
 
         long missWeight = Math.round(tiersTotalWeight * (double) resolvedMissPercentage / (100 - resolvedMissPercentage));
@@ -67,7 +67,7 @@ public class CastEngine {
 
         long tierRollResult = random.nextLong(totalWeight);
         if (tierRollResult < missWeight) {
-            return CastOutcome.miss();
+            return new CastOutcome.Miss();
         }
 
         long rollCursor = missWeight;
@@ -77,18 +77,18 @@ public class CastEngine {
                 // Got a tier
                 List<FishSpecies> candidates = speciesByTierId.get(tier.getId());
                 if (candidates == null || candidates.isEmpty()) {
-                    return CastOutcome.miss();
+                    return new CastOutcome.Miss();
                 }
 
                 // Got a fish species
                 FishSpecies species = candidates.get(random.nextInt(candidates.size()));
 
-                return CastOutcome.caught(species, randomWeight(species.getMinWeight(), species.getMaxWeight()));
+                return new CastOutcome.Caught(species, randomWeight(species.getMinWeight(), species.getMaxWeight()));
             }
         }
 
         // Guards against invalid data (for example a non-positive tier weight).
-        return CastOutcome.miss();
+        return new CastOutcome.Miss();
     }
 
     private int readMissPercentage() {

@@ -29,12 +29,17 @@ public class CastService {
         int reduction = bait != null ? bait.getMissReductionPercent() : 0;
 
         CastOutcome outcome = castEngine.roll(reduction);
-        recordAttempt(user, outcome.result());
 
-        if (outcome.result() == CastResult.MISS) {
-            return CastResponse.miss();
-        }
-        return CastResponse.caught(outcome.species(), outcome.weight());
+        return switch (outcome) {
+            case CastOutcome.Miss ignored -> {
+                recordAttempt(user, CastResult.MISS);
+                yield CastResponse.miss();
+            }
+            case CastOutcome.Caught caught -> {
+                recordAttempt(user, CastResult.CAUGHT);
+                yield CastResponse.caught(caught.species(), caught.weight());
+            }
+        };
     }
 
     private void recordAttempt(User user, CastResult result) {

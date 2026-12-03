@@ -4,13 +4,11 @@ import com.duong.fishing.species.FishSpecies;
 
 import java.math.BigDecimal;
 
-public record CastOutcome(CastResult result, FishSpecies species, BigDecimal weight) {
+public sealed interface CastOutcome {
 
-    public static CastOutcome miss() {
-        return new CastOutcome(CastResult.MISS, null, null);
+    record Miss() implements CastOutcome {
     }
 
-    public static CastOutcome caught(FishSpecies species, BigDecimal weight) {
-        return new CastOutcome(CastResult.CAUGHT, species, weight);
+    record Caught(FishSpecies species, BigDecimal weight) implements CastOutcome {
     }
 }

@@ -1,4 +1,4 @@
-package com.duong.fishing.cast;
+package com.duong.fishing.cast.type;
 
 public enum CastResult {
     CAUGHT,

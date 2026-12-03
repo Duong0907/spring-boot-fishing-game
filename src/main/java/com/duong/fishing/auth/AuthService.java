@@ -40,7 +40,6 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(password));
         user.setRole(Role.PLAYER);
         user.setCoins(0);
-        user.setCreatedAt(Instant.now());
 
         return issueTokens(userRepository.save(user));
     }
@@ -100,7 +99,6 @@ public class AuthService {
         refreshTokenEntity.setJti(jwtService.extractJti(refreshToken));
         refreshTokenEntity.setExpiresAt(jwtService.extractExpiration(refreshToken));
         refreshTokenEntity.setRevoked(false);
-        refreshTokenEntity.setCreatedAt(Instant.now());
         refreshTokenRepository.save(refreshTokenEntity);
 
         return new AuthResult(accessToken, refreshToken);

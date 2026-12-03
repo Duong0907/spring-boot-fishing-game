@@ -20,6 +20,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -67,5 +68,6 @@ public class BasketItem {
     private Long salePrice;
 
     @Column(name = "caught_at", nullable = false)
+    @CreationTimestamp
     private Instant caughtAt;
 }

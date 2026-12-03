@@ -1,6 +1,7 @@
 package com.duong.fishing.cast;
 
 import com.duong.fishing.bait.Bait;
+import com.duong.fishing.cast.type.CastResult;
 import com.duong.fishing.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -18,6 +19,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 
@@ -48,5 +50,6 @@ public class CastAttempt {
     private Bait bait;
 
     @Column(name = "created_at", nullable = false)
+    @CreationTimestamp
     private Instant createdAt;
 }

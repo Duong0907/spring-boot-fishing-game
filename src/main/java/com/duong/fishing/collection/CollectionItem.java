@@ -12,13 +12,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
-
-import java.time.Instant;
 
 @Entity
 @Table(name = "collection_items")
@@ -33,13 +32,11 @@ public class CollectionItem {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_collection_items_user"))
+    @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_collection_items_user"))
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "species_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_collection_items_species"))
+    @JoinColumn(name = "species_id", nullable = false, foreignKey = @ForeignKey(name = "fk_collection_items_species"))
     private FishSpecies species;
 
     @Column(name = "first_caught_at", nullable = false)

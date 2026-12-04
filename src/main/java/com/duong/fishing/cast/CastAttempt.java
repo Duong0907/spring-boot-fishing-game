@@ -15,13 +15,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
-
-import java.time.Instant;
 
 @Entity
 @Table(name = "cast_attempts")
@@ -36,8 +35,7 @@ public class CastAttempt {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_cast_attempts_user"))
+    @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_cast_attempts_user"))
     private User user;
 
     @Enumerated(EnumType.STRING)
@@ -45,8 +43,7 @@ public class CastAttempt {
     private CastResult result;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bait_id",
-            foreignKey = @ForeignKey(name = "fk_cast_attempts_bait"))
+    @JoinColumn(name = "bait_id", foreignKey = @ForeignKey(name = "fk_cast_attempts_bait"))
     private Bait bait;
 
     @Column(name = "created_at", nullable = false)

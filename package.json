@@ -1,0 +1,27 @@
+{
+  "name": "fishing",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "format": "prettier --write \"src/**/*.java\"",
+    "format:check": "prettier --check \"src/**/*.java\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Duong0907/spring-boot-fishing-game.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Duong0907/spring-boot-fishing-game/issues"
+  },
+  "homepage": "https://github.com/Duong0907/spring-boot-fishing-game#readme",
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "prettier-plugin-java": "^2.12.0"
+  }
+}

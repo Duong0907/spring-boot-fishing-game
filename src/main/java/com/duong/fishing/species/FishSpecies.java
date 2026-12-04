@@ -10,12 +10,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.math.BigDecimal;
 
 @Entity
 @Table(name = "fish_species")
@@ -33,8 +32,7 @@ public class FishSpecies {
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "tier_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_fish_species_tier"))
+    @JoinColumn(name = "tier_id", nullable = false, foreignKey = @ForeignKey(name = "fk_fish_species_tier"))
     private Tier tier;
 
     @Column(nullable = false, precision = 8, scale = 2)

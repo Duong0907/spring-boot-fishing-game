@@ -13,13 +13,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
-
-import java.time.Instant;
 
 @Entity
 @Table(name = "users")
@@ -50,8 +49,7 @@ public class User {
     private Instant lastCastAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipped_bait_id",
-            foreignKey = @ForeignKey(name = "fk_users_equipped_bait"))
+    @JoinColumn(name = "equipped_bait_id", foreignKey = @ForeignKey(name = "fk_users_equipped_bait"))
     private Bait equippedBait;
 
     @Column(name = "created_at", nullable = false)

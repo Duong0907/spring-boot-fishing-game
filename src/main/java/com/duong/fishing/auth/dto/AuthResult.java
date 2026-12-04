@@ -5,5 +5,4 @@ package com.duong.fishing.auth.dto;
  * put the refresh token into an HttpOnly cookie and the access token into the
  * response body.
  */
-public record AuthResult(String accessToken, String refreshToken) {
-}
+public record AuthResult(String accessToken, String refreshToken) {}

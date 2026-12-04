@@ -29,13 +29,11 @@ public class UserBait {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_user_baits_user"))
+    @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_user_baits_user"))
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "bait_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_user_baits_bait"))
+    @JoinColumn(name = "bait_id", nullable = false, foreignKey = @ForeignKey(name = "fk_user_baits_bait"))
     private Bait bait;
 
     @Column(nullable = false)

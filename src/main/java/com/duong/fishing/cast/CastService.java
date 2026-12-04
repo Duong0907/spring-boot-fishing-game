@@ -2,6 +2,7 @@ package com.duong.fishing.cast;
 
 import com.duong.fishing.bait.Bait;
 import com.duong.fishing.cast.dto.CastResponse;
+import com.duong.fishing.cast.strategy.CastStrategyResolver;
 import com.duong.fishing.cast.type.CastOutcome;
 import com.duong.fishing.cast.type.CastResult;
 import com.duong.fishing.shared.exception.ApiException;
@@ -16,19 +17,20 @@ import org.springframework.transaction.annotation.Transactional;
 @AllArgsConstructor
 public class CastService {
 
-    private final CastEngine castEngine;
+    private final CastStrategyResolver castStrategyResolver;
     private final UserRepository userRepository;
     private final CastAttemptRepository castAttemptRepository;
 
     @Transactional
     public CastResponse cast(String userName) {
-        User user = userRepository.findByUsername(userName)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        User user = userRepository
+            .findByUsername(userName)
+            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
 
         Bait bait = user.getEquippedBait();
         int reduction = bait != null ? bait.getMissReductionPercent() : 0;
 
-        CastOutcome outcome = castEngine.roll(reduction);
+        CastOutcome outcome = castStrategyResolver.resolve().roll(reduction);
 
         return switch (outcome) {
             case CastOutcome.Miss ignored -> {

@@ -13,8 +13,9 @@ public class UserService {
     private final UserRepository userRepository;
 
     public UserDto getUser(String username) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        User user = userRepository
+            .findByUsername(username)
+            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
         return UserDto.from(user);
     }
 }

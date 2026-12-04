@@ -5,14 +5,13 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
-import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
+import javax.crypto.SecretKey;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
@@ -24,9 +23,11 @@ public class JwtService {
     private final long accessExpirationMs;
     private final long refreshExpirationMs;
 
-    public JwtService(@Value("${jwt.secret}") String secret,
-                      @Value("${jwt.access-expiration-ms}") long accessExpirationMs,
-                      @Value("${jwt.refresh-expiration-ms}") long refreshExpirationMs) {
+    public JwtService(
+        @Value("${jwt.secret}") String secret,
+        @Value("${jwt.access-expiration-ms}") long accessExpirationMs,
+        @Value("${jwt.refresh-expiration-ms}") long refreshExpirationMs
+    ) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.accessExpirationMs = accessExpirationMs;
         this.refreshExpirationMs = refreshExpirationMs;
@@ -35,26 +36,26 @@ public class JwtService {
     // Note: Access token is stateless, don't need jti
     public String generateAccessToken(User user) {
         return Jwts.builder()
-                .subject(user.getUsername())
-                .claim("role", user.getRole().name())
-                .claim("type", TYPE_ACCESS)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + accessExpirationMs))
-                .signWith(key)
-                .compact();
+            .subject(user.getUsername())
+            .claim("role", user.getRole().name())
+            .claim("type", TYPE_ACCESS)
+            .issuedAt(new Date())
+            .expiration(new Date(System.currentTimeMillis() + accessExpirationMs))
+            .signWith(key)
+            .compact();
     }
 
     // Note: Refresh token is stateful, it is stored in database and sent along with cookie
     // So we need a jit (id) to support revoking token
     public String generateRefreshToken(User user) {
         return Jwts.builder()
-                .subject(user.getUsername())
-                .id(UUID.randomUUID().toString())
-                .claim("type", TYPE_REFRESH)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + refreshExpirationMs))
-                .signWith(key)
-                .compact();
+            .subject(user.getUsername())
+            .id(UUID.randomUUID().toString())
+            .claim("type", TYPE_REFRESH)
+            .issuedAt(new Date())
+            .expiration(new Date(System.currentTimeMillis() + refreshExpirationMs))
+            .signWith(key)
+            .compact();
     }
 
     public String extractUsername(String token) {
@@ -78,10 +79,6 @@ public class JwtService {
     }
 
     private Claims parse(String token) {
-        return Jwts.parser()
-                .verifyWith(key)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 }

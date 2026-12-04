@@ -9,13 +9,12 @@ import com.duong.fishing.user.Role;
 import com.duong.fishing.user.User;
 import com.duong.fishing.user.UserRepository;
 import io.jsonwebtoken.JwtException;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
 
 @Service
 @AllArgsConstructor
@@ -48,8 +47,9 @@ public class AuthService {
     public AuthResult login(LoginRequest request) {
         String username = normalize(request.username());
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid username or password"));
+        User user = userRepository
+            .findByUsername(username)
+            .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid username or password"));
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
@@ -65,8 +65,9 @@ public class AuthService {
         }
 
         String jti = extractJti(refreshToken);
-        RefreshToken stored = refreshTokenRepository.findByJti(jti)
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid refresh token"));
+        RefreshToken stored = refreshTokenRepository
+            .findByJti(jti)
+            .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid refresh token"));
 
         if (stored.isRevoked() || stored.getExpiresAt().isBefore(Instant.now())) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Refresh token has expired or been revoked");

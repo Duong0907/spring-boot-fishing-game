@@ -1,4 +1,4 @@
-package com.duong.fishing.cast;
+package com.duong.fishing.cast.strategy;
 
 import com.duong.fishing.cast.type.CastOutcome;
 import com.duong.fishing.setting.Setting;
@@ -19,7 +19,9 @@ import java.util.random.RandomGenerator;
 
 @Component
 @AllArgsConstructor
-public class CastEngine {
+public class WeightedRandomCastStrategy implements CastStrategy {
+
+    public static final String KEY = "weighted_random";
 
     static final String MISS_WEIGHT_SETTING = "miss_weight";
     private static final int DEFAULT_MISS_PERCENTAGE = 20;
@@ -28,12 +30,18 @@ public class CastEngine {
     private final SettingRepository settingRepository;
     private final RandomGenerator random;
 
+    @Override
+    public String key() {
+        return KEY;
+    }
+
     /**
      * Rolls a cast. MISS and every tier share one weighted pool:
      * MISS has its own weight and tier weights stay relative to each other.
      * Note:
      * - Tiers without any active species are excluded from the pool.
      */
+    @Override
     public CastOutcome roll(int missReductionPercent) {
         List<FishSpecies> activeSpecies = fishSpeciesRepository.findAllByActiveTrueOrderByIdAsc();
         if (activeSpecies.isEmpty()) {
@@ -94,7 +102,7 @@ public class CastEngine {
     private int readMissPercentage() {
         return settingRepository.findById(MISS_WEIGHT_SETTING)
                 .map(Setting::getValue)
-                .map(CastEngine::parseMissPercentage)
+                .map(WeightedRandomCastStrategy::parseMissPercentage)
                 .filter(p -> p >= 0 && p <= 100)
                 .orElse(DEFAULT_MISS_PERCENTAGE);
     }

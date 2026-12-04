@@ -63,8 +63,8 @@ public class BasketItem {
     @JoinColumn(name = "sale_id", foreignKey = @ForeignKey(name = "fk_basket_items_sale"))
     private Sale sale;
 
-    @Column(name = "sale_price")
-    private Long salePrice;
+    @Column(name = "sale_price", nullable = false)
+    private long salePrice;
 
     @Column(name = "caught_at", nullable = false)
     @CreationTimestamp

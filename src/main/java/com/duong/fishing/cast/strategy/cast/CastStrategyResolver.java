@@ -1,4 +1,4 @@
-package com.duong.fishing.cast.strategy;
+package com.duong.fishing.cast.strategy.cast;
 
 import com.duong.fishing.setting.Setting;
 import com.duong.fishing.setting.SettingRepository;

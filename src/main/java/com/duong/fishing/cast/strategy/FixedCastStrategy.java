@@ -4,24 +4,14 @@ import com.duong.fishing.cast.type.CastOutcome;
 import com.duong.fishing.cast.type.CastResult;
 import com.duong.fishing.setting.Setting;
 import com.duong.fishing.setting.SettingRepository;
+import com.duong.fishing.shared.util.NumberParser;
 import com.duong.fishing.species.FishSpecies;
 import com.duong.fishing.species.FishSpeciesRepository;
+import java.math.BigDecimal;
+import java.util.Optional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.util.Optional;
-
-/**
- * Deterministic strategy driven by settings. Useful for tutorials, events or tests.
- *
- * <p>Settings:
- * <ul>
- *   <li>{@code cast_fixed_result} - {@code CAUGHT} (default) or {@code MISS}</li>
- *   <li>{@code cast_fixed_species_id} - fish species id; empty falls back to the first active species</li>
- *   <li>{@code cast_fixed_weight} - weight; empty falls back to the species' minimum weight</li>
- * </ul>
- */
 @Component
 @AllArgsConstructor
 public class FixedCastStrategy implements CastStrategy {
@@ -44,7 +34,7 @@ public class FixedCastStrategy implements CastStrategy {
 
     @Override
     public CastOutcome roll(int missReductionPercent) {
-        String result = read(RESULT_SETTING, DEFAULT_RESULT);
+        String result = readOptional(RESULT_SETTING).orElse(DEFAULT_RESULT);
         if (CastResult.MISS.name().equalsIgnoreCase(result)) {
             return new CastOutcome.Miss();
         }
@@ -59,44 +49,25 @@ public class FixedCastStrategy implements CastStrategy {
 
     private FishSpecies resolveSpecies() {
         return readOptional(SPECIES_ID_SETTING)
-                .flatMap(FixedCastStrategy::parseLong)
-                .flatMap(fishSpeciesRepository::findById)
-                .filter(FishSpecies::isActive)
-                .or(() -> fishSpeciesRepository.findAllByActiveTrueOrderByIdAsc().stream().findFirst())
-                .orElse(null);
+            .flatMap(NumberParser::parseLong)
+            .flatMap(fishSpeciesRepository::findById)
+            .filter(FishSpecies::isActive)
+            .or(() -> fishSpeciesRepository.findAllByActiveTrueOrderByIdAsc().stream().findFirst())
+            .orElse(null);
     }
 
     private BigDecimal resolveWeight(FishSpecies species) {
         return readOptional(WEIGHT_SETTING)
-                .flatMap(FixedCastStrategy::parseDecimal)
-                .map(weight -> weight.min(species.getMaxWeight()).max(species.getMinWeight()))
-                .orElse(species.getMinWeight());
-    }
-
-    private String read(String key, String defaultValue) {
-        return readOptional(key).orElse(defaultValue);
+            .flatMap(NumberParser::parseDecimal)
+            .map(weight -> weight.min(species.getMaxWeight()).max(species.getMinWeight()))
+            .orElse(species.getMinWeight());
     }
 
     private Optional<String> readOptional(String key) {
-        return settingRepository.findById(key)
-                .map(Setting::getValue)
-                .map(String::trim)
-                .filter(value -> !value.isEmpty());
-    }
-
-    private static Optional<Long> parseLong(String value) {
-        try {
-            return Optional.of(Long.parseLong(value.trim()));
-        } catch (NumberFormatException e) {
-            return Optional.empty();
-        }
-    }
-
-    private static Optional<BigDecimal> parseDecimal(String value) {
-        try {
-            return Optional.of(new BigDecimal(value.trim()));
-        } catch (NumberFormatException e) {
-            return Optional.empty();
-        }
+        return settingRepository
+            .findById(key)
+            .map(Setting::getValue)
+            .map(String::trim)
+            .filter(value -> !value.isEmpty());
     }
 }

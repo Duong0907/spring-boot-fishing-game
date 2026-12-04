@@ -3,12 +3,10 @@ package com.duong.fishing.cast.strategy;
 import com.duong.fishing.cast.type.CastOutcome;
 import com.duong.fishing.setting.Setting;
 import com.duong.fishing.setting.SettingRepository;
+import com.duong.fishing.shared.util.NumberParser;
 import com.duong.fishing.species.FishSpecies;
 import com.duong.fishing.species.FishSpeciesRepository;
 import com.duong.fishing.species.Tier;
-import lombok.AllArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -16,6 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Component;
 
 @Component
 @AllArgsConstructor
@@ -57,9 +57,7 @@ public class WeightedRandomCastStrategy implements CastStrategy {
         }
         List<Tier> tiers = new ArrayList<>(tiersById.values());
 
-        long tiersTotalWeight = tiers.stream()
-                .mapToLong(Tier::getWeight)
-                .sum();
+        long tiersTotalWeight = tiers.stream().mapToLong(Tier::getWeight).sum();
         if (tiersTotalWeight <= 0) {
             return new CastOutcome.Miss();
         }
@@ -70,7 +68,9 @@ public class WeightedRandomCastStrategy implements CastStrategy {
             return new CastOutcome.Miss();
         }
 
-        long missWeight = Math.round(tiersTotalWeight * (double) resolvedMissPercentage / (100 - resolvedMissPercentage));
+        long missWeight = Math.round(
+            (tiersTotalWeight * (double) resolvedMissPercentage) / (100 - resolvedMissPercentage)
+        );
         long totalWeight = tiersTotalWeight + missWeight;
 
         long tierRollResult = random.nextLong(totalWeight);
@@ -100,26 +100,19 @@ public class WeightedRandomCastStrategy implements CastStrategy {
     }
 
     private int readMissPercentage() {
-        return settingRepository.findById(MISS_WEIGHT_SETTING)
-                .map(Setting::getValue)
-                .map(WeightedRandomCastStrategy::parseMissPercentage)
-                .filter(p -> p >= 0 && p <= 100)
-                .orElse(DEFAULT_MISS_PERCENTAGE);
-    }
-
-    private static int parseMissPercentage(String value) {
-        try {
-            return Integer.parseInt(value.trim());
-        } catch (NumberFormatException e) {
-            return DEFAULT_MISS_PERCENTAGE;
-        }
+        return settingRepository
+            .findById(MISS_WEIGHT_SETTING)
+            .map(Setting::getValue)
+            .flatMap(NumberParser::parseInt)
+            .filter(percentage -> percentage >= 0 && percentage <= 100)
+            .orElse(DEFAULT_MISS_PERCENTAGE);
     }
 
     private BigDecimal randomWeight(BigDecimal minWeight, BigDecimal maxWeight) {
         BigDecimal span = maxWeight.subtract(minWeight);
         BigDecimal weight = minWeight
-                .add(span.multiply(BigDecimal.valueOf(random.nextDouble())))
-                .setScale(2, RoundingMode.HALF_UP);
+            .add(span.multiply(BigDecimal.valueOf(random.nextDouble())))
+            .setScale(2, RoundingMode.HALF_UP);
 
         return weight.min(maxWeight).max(minWeight);
     }

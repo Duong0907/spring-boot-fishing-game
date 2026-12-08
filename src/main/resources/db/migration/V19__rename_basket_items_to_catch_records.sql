@@ -1,0 +1,9 @@
+ALTER TABLE basket_items RENAME TO catch_records;
+
+ALTER TABLE catch_records RENAME CONSTRAINT uq_basket_items_cast_attempt TO uq_catch_records_cast_attempt;
+ALTER TABLE catch_records RENAME CONSTRAINT fk_basket_items_user TO fk_catch_records_user;
+ALTER TABLE catch_records RENAME CONSTRAINT fk_basket_items_cast_attempt TO fk_catch_records_cast_attempt;
+ALTER TABLE catch_records RENAME CONSTRAINT fk_basket_items_species TO fk_catch_records_species;
+ALTER TABLE catch_records RENAME CONSTRAINT fk_basket_items_sale TO fk_catch_records_sale;
+ALTER TABLE catch_records RENAME CONSTRAINT ck_basket_items_weight_positive TO ck_catch_records_weight_positive;
+ALTER TABLE catch_records RENAME CONSTRAINT ck_basket_items_status TO ck_catch_records_status;

@@ -1,7 +1,6 @@
 package com.duong.fishing.cast.strategy.cast;
 
-import com.duong.fishing.setting.Setting;
-import com.duong.fishing.setting.SettingRepository;
+import com.duong.fishing.setting.SettingService;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -14,16 +13,11 @@ public class CastStrategyResolver {
     private static final String DEFAULT_STRATEGY = WeightedRandomCastStrategy.KEY;
 
     private final List<CastStrategy> strategies;
-    private final SettingRepository settingRepository;
+    private final SettingService settingService;
 
     // Resolve cast strategy from setting
     public CastStrategy resolve() {
-        String requested = settingRepository
-            .findById(STRATEGY_SETTING)
-            .map(Setting::getValue)
-            .map(String::trim)
-            .filter(value -> !value.isEmpty())
-            .orElse(DEFAULT_STRATEGY);
+        String requested = settingService.getValueFromKey(STRATEGY_SETTING).orElse(DEFAULT_STRATEGY);
 
         for (CastStrategy strategy : strategies) {
             if (strategy.key().equalsIgnoreCase(requested)) {

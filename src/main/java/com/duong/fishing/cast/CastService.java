@@ -7,9 +7,8 @@ import com.duong.fishing.cast.strategy.price.PriceCalculatorResolver;
 import com.duong.fishing.cast.type.CastOutcome;
 import com.duong.fishing.cast.type.CastResult;
 import com.duong.fishing.shared.exception.ApiException;
-import com.duong.fishing.shop.BasketItem;
-import com.duong.fishing.shop.BasketItemStatus;
-import com.duong.fishing.shop.BasketRepository;
+import com.duong.fishing.shop.BasketService;
+import com.duong.fishing.shop.CatchRecordStatus;
 import com.duong.fishing.user.User;
 import com.duong.fishing.user.UserRepository;
 import lombok.AllArgsConstructor;
@@ -24,8 +23,8 @@ public class CastService {
     private final CastStrategyResolver castStrategyResolver;
     private final UserRepository userRepository;
     private final CastAttemptRepository castAttemptRepository;
-    private final BasketRepository basketRepository;
     private final PriceCalculatorResolver priceCalculatorResolver;
+    private final BasketService basketService;
 
     @Transactional
     public CastResponse cast(String userName) {
@@ -45,8 +44,8 @@ public class CastService {
             }
             case CastOutcome.Caught caught -> {
                 CastAttempt attempt = recordAttempt(user, CastResult.CAUGHT);
-                putToBasket(user, caught, attempt);
-                yield CastResponse.caught(caught.species(), caught.weight());
+                CatchRecordStatus status = recordCatch(user, caught, attempt);
+                yield CastResponse.caught(caught.species(), caught.weight(), status == CatchRecordStatus.IN_BASKET);
             }
         };
     }
@@ -62,17 +61,9 @@ public class CastService {
         return attempt;
     }
 
-    private void putToBasket(User user, CastOutcome.Caught caughtOutcome, CastAttempt attempt) {
+    private CatchRecordStatus recordCatch(User user, CastOutcome.Caught caughtOutcome, CastAttempt attempt) {
         long price = priceCalculatorResolver.resolve().calculate(caughtOutcome.species(), caughtOutcome.weight());
 
-        BasketItem basketItem = new BasketItem();
-        basketItem.setUser(user);
-        basketItem.setCastAttempt(attempt);
-        basketItem.setSpecies(caughtOutcome.species());
-        basketItem.setWeight(caughtOutcome.weight());
-        basketItem.setSalePrice(price);
-        basketItem.setStatus(BasketItemStatus.IN_BASKET);
-
-        basketRepository.save(basketItem);
+        return basketService.recordCatch(user, caughtOutcome.species(), caughtOutcome.weight(), attempt, price);
     }
 }

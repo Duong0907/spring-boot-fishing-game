@@ -1,6 +1,7 @@
 package com.duong.fishing.shop;
 
-public enum BasketItemStatus {
+public enum CatchRecordStatus {
     IN_BASKET,
     SOLD,
+    RELEASED,
 }

@@ -5,12 +5,12 @@ import com.duong.fishing.species.FishSpecies;
 import com.duong.fishing.species.Tier;
 import java.math.BigDecimal;
 
-public record CastResponse(CastResult result, Fish fish) {
+public record CastResponse(CastResult result, Fish fish, boolean addedToBasket) {
     public static CastResponse miss() {
-        return new CastResponse(CastResult.MISS, null);
+        return new CastResponse(CastResult.MISS, null, false);
     }
 
-    public static CastResponse caught(FishSpecies species, BigDecimal weight) {
+    public static CastResponse caught(FishSpecies species, BigDecimal weight, boolean addedToBasket) {
         Tier tier = species.getTier();
         return new CastResponse(
             CastResult.CAUGHT,
@@ -20,7 +20,8 @@ public record CastResponse(CastResult result, Fish fish) {
                 weight,
                 species.getBasePrice(),
                 new TierInfo(tier.getId(), tier.getCode(), tier.getName(), tier.getPriceMultiplier())
-            )
+            ),
+            addedToBasket
         );
     }
 

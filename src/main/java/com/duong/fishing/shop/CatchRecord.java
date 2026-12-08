@@ -25,31 +25,31 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
-@Table(name = "basket_items")
+@Table(name = "catch_records")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class BasketItem {
+public class CatchRecord {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_basket_items_user"))
+    @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_catch_records_user"))
     private User user;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
         name = "cast_attempt_id",
         nullable = false,
-        foreignKey = @ForeignKey(name = "fk_basket_items_cast_attempt")
+        foreignKey = @ForeignKey(name = "fk_catch_records_cast_attempt")
     )
     private CastAttempt castAttempt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "species_id", nullable = false, foreignKey = @ForeignKey(name = "fk_basket_items_species"))
+    @JoinColumn(name = "species_id", nullable = false, foreignKey = @ForeignKey(name = "fk_catch_records_species"))
     private FishSpecies species;
 
     @Column(nullable = false, precision = 8, scale = 2)
@@ -57,10 +57,10 @@ public class BasketItem {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private BasketItemStatus status;
+    private CatchRecordStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sale_id", foreignKey = @ForeignKey(name = "fk_basket_items_sale"))
+    @JoinColumn(name = "sale_id", foreignKey = @ForeignKey(name = "fk_catch_records_sale"))
     private Sale sale;
 
     @Column(name = "sale_price", nullable = false)

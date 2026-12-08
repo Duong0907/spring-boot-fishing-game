@@ -1,0 +1,1 @@
+INSERT INTO settings (key, value) VALUES ('basket_limit', '20');

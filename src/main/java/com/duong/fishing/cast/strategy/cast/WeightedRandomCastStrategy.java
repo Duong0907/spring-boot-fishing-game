@@ -1,8 +1,7 @@
 package com.duong.fishing.cast.strategy.cast;
 
 import com.duong.fishing.cast.type.CastOutcome;
-import com.duong.fishing.setting.Setting;
-import com.duong.fishing.setting.SettingRepository;
+import com.duong.fishing.setting.SettingService;
 import com.duong.fishing.shared.util.NumberParser;
 import com.duong.fishing.species.FishSpecies;
 import com.duong.fishing.species.FishSpeciesRepository;
@@ -27,7 +26,7 @@ public class WeightedRandomCastStrategy implements CastStrategy {
     private static final int DEFAULT_MISS_PERCENTAGE = 20;
 
     private final FishSpeciesRepository fishSpeciesRepository;
-    private final SettingRepository settingRepository;
+    private final SettingService settingService;
     private final RandomGenerator random;
 
     @Override
@@ -100,9 +99,8 @@ public class WeightedRandomCastStrategy implements CastStrategy {
     }
 
     private int readMissPercentage() {
-        return settingRepository
-            .findById(MISS_WEIGHT_SETTING)
-            .map(Setting::getValue)
+        return settingService
+            .getValueFromKey(MISS_WEIGHT_SETTING)
             .flatMap(NumberParser::parseInt)
             .filter(percentage -> percentage >= 0 && percentage <= 100)
             .orElse(DEFAULT_MISS_PERCENTAGE);
